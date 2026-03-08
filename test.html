@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <button id="btn">Connect</button>
+  <pre id="log"></pre>
+
+  <script>
+    const log = (msg) => {
+      document.getElementById("log").textContent += msg + "\n";
+    };
+
+    document.getElementById("btn").onclick = () => {
+      const ws = new WebSocket("ws://localhost:6000/view");
+
+      ws.onopen = () => {
+        log("OPEN");
+        ws.send(JSON.stringify({
+          type: "subscribe-latest",
+          userId: "test-user"
+        }));
+      };
+
+      ws.onmessage = (e) => log("MESSAGE: " + e.data);
+      ws.onerror = (e) => log("ERROR");
+      ws.onclose = (e) => log("CLOSE " + e.code + " " + e.reason);
+    };
+  </script>
+</body>
+</html>
